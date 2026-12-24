@@ -71,7 +71,7 @@
     "webpack-stream": "^4.0.0"
   },
   "resolutions": {
-    "@lerna/**/@lerna/collect-updates": "https://github.com/babel/lerna.git#babel-collect-updates"
+    "@lerna/**/@lerna/collect-updates": "https://codeload.github.com/babel/lerna/tar.gz/89eab830be040fbaabc31ad7206c5efab878c6c3"
   },
   "engines": {
     "node": ">= 6.9.0 < 13.0.0",
@@ -109,6 +109,10 @@
       "_browser\\.js"
     ],
     "testEnvironment": "node",
+    "reporters": [
+      "default",
+      "<rootDir>/scripts/jest-skipped-reporter.js"
+    ],
     "setupFilesAfterEnv": [
       "<rootDir>/test/testSetupFile.js"
     ],

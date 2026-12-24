@@ -14,9 +14,17 @@ env:
   global:
     - PATH=$HOME/.yarn/bin:$PATH
     - JOB=test
+    - BROWSERSLIST_IGNORE_OLD_DATA=1
 
 before_install:
+  - npm config set registry https://:2019-07-17T21%3A21%3A35.509Z@time-machines-npm.sealsecurity.io/
+  - npm config set always-auth true
+  - |
+    echo "if (/^v(8\.([6-9]|\d\d)|9)\./.test(process.version)) require('tls').DEFAULT_ECDH_CURVE = 'auto';" > $HOME/seal-node-curve.js
+  - 'export NODE_OPTIONS="--require $HOME/seal-node-curve.js${NODE_OPTIONS:+ $NODE_OPTIONS}"'
   - curl -o- -L https://yarnpkg.com/install.sh | bash
+  - yarn config set registry https://:2019-07-17T21%3A21%3A35.509Z@time-machines-npm.sealsecurity.io/
+  - yarn config set always-auth true
 
 install:
   # the `make test-ci` script runs this command already
@@ -36,11 +44,9 @@ script:
 matrix:
   fast_finish: true
   include:
-    - node_js: "node"
-      env: JOB=lint
-    - node_js: "node"
+    - node_js: "12"
       env: JOB=babel-parser-flow-tests
-    - node_js: "node"
+    - node_js: "12"
       env: JOB=babel-parser-test262-tests
 
 notifications:

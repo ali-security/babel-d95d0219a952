@@ -1,0 +1,46 @@
+name: seal-build
+
+# Build-and-pack only: the test suite runs on Travis (.travis.yml).
+on:
+  workflow_dispatch: {}
+
+jobs:
+  pack:
+    name: Build and pack @babel/runtime
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "11.14.0"
+          cache: yarn
+
+      - name: Point npm and yarn at the registry time machine
+        run: |
+          npm config set registry "https://:2019-07-17T21%3A21%3A35.509Z@time-machines-npm.sealsecurity.io/"
+          npm config set always-auth true
+          yarn config set registry "https://:2019-07-17T21%3A21%3A35.509Z@time-machines-npm.sealsecurity.io/"
+          yarn config set always-auth true
+
+      - name: Bootstrap and build (upstream `make prepublish` order)
+        env:
+          BROWSERSLIST_IGNORE_OLD_DATA: "1"
+        run: |
+          make bootstrap-only
+          make prepublish-build
+
+      - name: Pack @babel/runtime
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/seal-artifacts"
+          cd packages/babel-runtime
+          npm pack
+          mv babel-runtime-7.5.5.tgz "$GITHUB_WORKSPACE/seal-artifacts/runtime-7.5.5.tgz"
+          tar tzf "$GITHUB_WORKSPACE/seal-artifacts/runtime-7.5.5.tgz" | wc -l
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runtime-tgz
+          path: seal-artifacts/runtime-7.5.5.tgz
+          if-no-files-found: error
